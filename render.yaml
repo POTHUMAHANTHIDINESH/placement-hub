@@ -14,5 +14,23 @@ services:
         generateValue: true
       - key: DATABASE_URL
         sync: false
-      - key: REDIS_URL
+      - key: UPSTASH_REDIS_REST_URL
         sync: false
+      - key: UPSTASH_REDIS_REST_TOKEN
+        sync: false
+
+  - type: keyvalue
+    name: placement-hub-cache
+    plan: free
+    region: singapore
+    maxmemoryPolicy: allkeys-lru
+    persistenceMode: off
+    ipAllowList: []
+
+databases:
+  - name: placement-hub-db
+    databaseName: placementhub
+    user: placementhub
+    plan: free
+    region: singapore
+    ipAllowList: []

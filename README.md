@@ -203,7 +203,9 @@ If you linked a Neon project with the Neon CLI, the API loads its `DATABASE_URL`
 | Variable | Required | Default / Description |
 |---|---:|---|
 | `DATABASE_URL` | Production | PostgreSQL connection URL |
-| `REDIS_URL` | Production | Redis connection URL |
+| `REDIS_URL` | Local development | Redis TCP URL. In production, use this or both Upstash REST variables below. |
+| `UPSTASH_REDIS_REST_URL` | Optional | Upstash Redis REST endpoint; required with its token to use Upstash. |
+| `UPSTASH_REDIS_REST_TOKEN` | Optional | Secret Upstash REST token. Keep it out of source control. |
 | `JWT_SECRET` | Yes | Long random secret, minimum 32 characters in production |
 | `CORS_ORIGIN` | Production | Allowed browser origin, for example `https://app.example.com` |
 | `ALLOWED_EMAIL_DOMAIN` | No | Restrict registration, for example `nitsri.ac.in` |
@@ -303,8 +305,8 @@ Restart the API with `CACHE_DISABLED=1` and run the same command again to compar
 For a free setup that avoids Render's expiring free database, create:
 
 1. A free PostgreSQL project on [Neon](https://console.neon.tech/) (choose PostgreSQL 16 and copy its connection string; Neon supports the `btree_gist` extension this app needs).
-2. A free Redis database on [Upstash](https://console.upstash.com/) and copy its **Redis URL** (`rediss://...`), not its REST URL.
-3. Click the **Deploy on Render** button at the top of this README, sign in, and select **Apply**. When prompted, paste the Neon connection string into `DATABASE_URL` and the Upstash Redis URL into `REDIS_URL`. These are stored as Render environment secrets; do not commit them to GitHub or share them in chat.
+2. A free Redis database on [Upstash](https://console.upstash.com/) and copy its REST URL and token.
+3. Click the **Deploy on Render** button at the top of this README, sign in, and select **Apply**. When prompted, paste the Neon connection string into `DATABASE_URL`, and Upstash credentials into `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN`. These are stored as Render environment secrets; do not commit them to GitHub or share them in chat.
 
 The app serves the frontend and API from one origin, so the generated `onrender.com` address is the link you can put on your resume. New commits pushed to `main` deploy automatically.
 

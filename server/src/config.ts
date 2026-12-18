@@ -28,7 +28,12 @@ export const config = {
 
 if (isProd && !isTest) {
   if (!process.env.DATABASE_URL) throw new Error('DATABASE_URL must be set in production');
-  if (!process.env.REDIS_URL) throw new Error('REDIS_URL must be set in production');
+  if (Boolean(process.env.UPSTASH_REDIS_REST_URL) !== Boolean(process.env.UPSTASH_REDIS_REST_TOKEN)) {
+    throw new Error('UPSTASH_REDIS_REST_URL and UPSTASH_REDIS_REST_TOKEN must both be set');
+  }
+  if (!process.env.REDIS_URL && !process.env.UPSTASH_REDIS_REST_URL) {
+    throw new Error('Set REDIS_URL or both Upstash REST credentials in production');
+  }
   if (!process.env.CORS_ORIGIN && !process.env.RENDER_EXTERNAL_HOSTNAME) {
     throw new Error('CORS_ORIGIN must be set in production');
   }
