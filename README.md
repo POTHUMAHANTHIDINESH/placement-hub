@@ -298,9 +298,15 @@ Restart the API with `CACHE_DISABLED=1` and run the same command again to compar
 
 ### Render (one-click deployment)
 
-Click the **Deploy on Render** button at the top of this README, sign in, and select **Apply** to create the web service, PostgreSQL database, and Redis-compatible Key Value store from `render.yaml`. The app serves the frontend and API from one origin, so the generated `onrender.com` address is the link you can put on your resume. New commits pushed to `main` deploy automatically.
+For a free setup that avoids Render's expiring free database, create:
 
-This Blueprint intentionally uses Render's free plans. Be aware of the limitations before using the URL as a long-term portfolio site: the web service sleeps after 15 minutes without traffic and can take about a minute to wake; the free PostgreSQL database expires after 30 days and is deleted after its grace period if not upgraded; and free Key Value data is in-memory and can be lost on restart. Upgrade the database before expiry to preserve data, and use paid plans for a dependable always-on portfolio deployment.
+1. A free PostgreSQL project on [Neon](https://console.neon.tech/) (choose PostgreSQL 16 and copy its connection string; Neon supports the `btree_gist` extension this app needs).
+2. A free Redis database on [Upstash](https://console.upstash.com/) and copy its **Redis URL** (`rediss://...`), not its REST URL.
+3. Click the **Deploy on Render** button at the top of this README, sign in, and select **Apply**. When prompted, paste the Neon connection string into `DATABASE_URL` and the Upstash Redis URL into `REDIS_URL`. These are stored as Render environment secrets; do not commit them to GitHub or share them in chat.
+
+The app serves the frontend and API from one origin, so the generated `onrender.com` address is the link you can put on your resume. New commits pushed to `main` deploy automatically.
+
+This keeps the app and data on free tiers within their quotas, but it is not an uptime guarantee: Render's free web service sleeps after 15 minutes of inactivity and can take about a minute to wake; Neon Free scales the database to zero after inactivity and has monthly compute, storage, and data-transfer limits; Upstash Free has command, storage, and bandwidth limits. Exceeding quotas may interrupt service or incur charges depending on provider billing settings. Monitor each provider's usage and set billing/spend controls where available. Free-tier terms and quotas can change.
 
 ### Docker on a VPS
 
