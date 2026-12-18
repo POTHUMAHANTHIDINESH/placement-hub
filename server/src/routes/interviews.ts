@@ -89,6 +89,7 @@ interviewsRouter.post(
         // Backstops: the database itself refuses a double booking or an overlap for this student.
         if (isPgError(err, '23P01')) throw new HttpError(409, 'You already have a booking at this time');
         if (isPgError(err, '23505')) throw new HttpError(409, 'Someone else just booked this slot');
+        if (isPgError(err, '40P01')) throw new HttpError(409, 'You already have a booking at this time');
         throw err;
       }
     });
