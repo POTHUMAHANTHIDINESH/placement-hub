@@ -4,6 +4,8 @@
 
 **A full-stack placement preparation platform built for students to track DSA progress, schedule mock interviews, and learn from interview experiences.**
 
+**Live demo:** [Open Placement Hub](https://placement-hub-cpup.onrender.com) · [API health](https://placement-hub-cpup.onrender.com/api/health)
+
 [![CI](https://github.com/POTHUMAHANTHIDINESH/placement-hub/actions/workflows/ci.yml/badge.svg)](https://github.com/POTHUMAHANTHIDINESH/placement-hub/actions/workflows/ci.yml)
 [![Deploy on Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/POTHUMAHANTHIDINESH/placement-hub)
 [![React](https://img.shields.io/badge/React-18-61DAFB?logo=react&logoColor=white)](https://react.dev/)
@@ -12,11 +14,18 @@
 [![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-4169E1?logo=postgresql&logoColor=white)](https://www.postgresql.org/)
 [![Docker](https://img.shields.io/badge/Docker-Ready-2496ED?logo=docker&logoColor=white)](https://www.docker.com/)
 
-[Features](#features) · [Quick Start](#quick-start) · [Architecture](#architecture) · [API](#api-overview) · [Deployment](#deployment) · [Testing](#testing)
+[Live Demo](#live-demo) · [Features](#features) · [Quick Start](#quick-start) · [Architecture](#architecture) · [API](#api-overview) · [Deployment](#deployment) · [Testing](#testing)
 
 </div>
 
 ---
+
+## Live Demo
+
+- **Application:** [placement-hub-cpup.onrender.com](https://placement-hub-cpup.onrender.com)
+- **Health check:** [api/health](https://placement-hub-cpup.onrender.com/api/health)
+
+The app runs on Render's free web service, which may spin down after inactivity. The first request after a quiet period can take 50 seconds or longer.
 
 ## Why Placement Hub?
 
@@ -76,30 +85,21 @@ Placement preparation is usually split across spreadsheets, chat groups, and sca
 ## Architecture
 
 ```text
-                         ┌──────────────────────┐
-                         │       Browser        │
-                         │ React / TypeScript   │
-                         └──────────┬───────────┘
-                                    │ HTTPS
-                                    ▼
-                         ┌──────────────────────┐
-                         │         nginx        │
-                         │ Static files + proxy │
-                         └───────┬───────┬──────┘
-                                 │       │
-                        /api /WS  │       │
-                                 ▼       ▼
-                         ┌──────────────────────┐
-                         │    Express API       │
-                         │ JWT / Zod / Socket.IO│
-                         └───────┬───────┬──────┘
-                                 │       │
-                         PostgreSQL       Redis
-                         source of        cache +
-                         truth            rate limits
+ Browser
+ React / TypeScript
+      │ HTTPS / WebSocket
+      ▼
+ Web entrypoint
+ ├─ Render: Express serves the built app and API
+ └─ Docker Compose: nginx serves the app and proxies API/WebSocket traffic
+      │
+      ▼
+ Express API / Socket.IO
+      ├── PostgreSQL: durable application data
+      └── Redis or Upstash: caching and rate limiting
 ```
 
-The API is stateless and can run behind a load balancer. Shared counters and cache state live in Redis; durable application data lives in PostgreSQL.
+The deployed app serves the frontend and API from one origin. PostgreSQL is the source of truth; Redis or Upstash stores cache and rate-limit state.
 
 ## Engineering Highlights
 
@@ -302,13 +302,13 @@ Restart the API with `CACHE_DISABLED=1` and run the same command again to compar
 
 ### Render (one-click deployment)
 
-For a free setup that avoids Render's expiring free database, create:
+For the recommended free-tier data setup, use Neon for PostgreSQL and Upstash for Redis:
 
 1. A free PostgreSQL project on [Neon](https://console.neon.tech/) (choose PostgreSQL 16 and copy its connection string; Neon supports the `btree_gist` extension this app needs).
 2. A free Redis database on [Upstash](https://console.upstash.com/) and copy its REST URL and token.
 3. Click the **Deploy on Render** button at the top of this README, sign in, and select **Apply**. When prompted, paste the Neon connection string into `DATABASE_URL`, and Upstash credentials into `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN`. These are stored as Render environment secrets; do not commit them to GitHub or share them in chat.
 
-The app serves the frontend and API from one origin, so the generated `onrender.com` address is the link you can put on your resume. New commits pushed to `main` deploy automatically.
+The app serves the frontend and API from one origin. New commits pushed to `main` deploy automatically.
 
 This keeps the app and data on free tiers within their quotas, but it is not an uptime guarantee: Render's free web service sleeps after 15 minutes of inactivity and can take about a minute to wake; Neon Free scales the database to zero after inactivity and has monthly compute, storage, and data-transfer limits; Upstash Free has command, storage, and bandwidth limits. Exceeding quotas may interrupt service or incur charges depending on provider billing settings. Monitor each provider's usage and set billing/spend controls where available. Free-tier terms and quotas can change.
 
@@ -369,4 +369,4 @@ Contributions are welcome.
 
 ## License
 
-License information will be added before a public release.
+No license file is currently included. Contact the repository owner before using, copying, modifying, or redistributing this project.
