@@ -5,6 +5,7 @@
 **A full-stack placement preparation platform built for students to track DSA progress, schedule mock interviews, and learn from interview experiences.**
 
 [![CI](https://github.com/POTHUMAHANTHIDINESH/placement-hub/actions/workflows/ci.yml/badge.svg)](https://github.com/POTHUMAHANTHIDINESH/placement-hub/actions/workflows/ci.yml)
+[![Deploy on Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/POTHUMAHANTHIDINESH/placement-hub)
 [![React](https://img.shields.io/badge/React-18-61DAFB?logo=react&logoColor=white)](https://react.dev/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.9-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 [![Node.js](https://img.shields.io/badge/Node.js-20-339933?logo=node.js&logoColor=white)](https://nodejs.org/)
@@ -295,6 +296,12 @@ Restart the API with `CACHE_DISABLED=1` and run the same command again to compar
 
 ## Deployment
 
+### Render (one-click deployment)
+
+Click the **Deploy on Render** button at the top of this README, sign in, and select **Apply** to create the web service, PostgreSQL database, and Redis-compatible Key Value store from `render.yaml`. The app serves the frontend and API from one origin, so the generated `onrender.com` address is the link you can put on your resume. New commits pushed to `main` deploy automatically.
+
+This Blueprint intentionally uses Render's free plans. Be aware of the limitations before using the URL as a long-term portfolio site: the web service sleeps after 15 minutes without traffic and can take about a minute to wake; the free PostgreSQL database expires after 30 days and is deleted after its grace period if not upgraded; and free Key Value data is in-memory and can be lost on restart. Upgrade the database before expiry to preserve data, and use paid plans for a dependable always-on portfolio deployment.
+
 ### Docker on a VPS
 
 ```bash
@@ -303,12 +310,12 @@ docker compose up -d --build
 
 Place Caddy or nginx with TLS in front of port `8080`, set a strong `JWT_SECRET`, and set `CORS_ORIGIN` for the deployed web origin.
 
-### Managed Platforms
+### Other Managed Platforms
 
 1. Create managed PostgreSQL and Redis instances.
 2. Deploy `server/` as a Docker web service.
 3. Set `DATABASE_URL`, `REDIS_URL`, `JWT_SECRET`, and `CORS_ORIGIN`.
-4. Build `web/` with `VITE_API_URL=https://api.example.com`, or deploy it alongside the API through nginx.
+4. Build `web/` with `VITE_API_URL=https://api.example.com`, or serve the frontend and API from one origin using the root `Dockerfile`.
 5. Use HTTPS for both browser and WebSocket traffic.
 6. Configure repository secrets `API_DEPLOY_HOOK` and `WEB_DEPLOY_HOOK` for automatic deploy triggers after merges to `main`.
 

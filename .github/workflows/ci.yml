@@ -59,6 +59,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - run: docker build -t placement-hub .
       - run: docker build -t placement-hub-api ./server
       - run: docker build -t placement-hub-web ./web
 

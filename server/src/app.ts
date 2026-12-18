@@ -1,5 +1,6 @@
 import cors from 'cors';
 import express, { NextFunction, Request, Response } from 'express';
+import path from 'path';
 import helmet from 'helmet';
 import { ZodError } from 'zod';
 import { cachedVersioned } from './cache';
@@ -63,6 +64,16 @@ export function createApp() {
   app.use('/api/interviews', interviewsRouter);
   app.use('/api/experiences', experiencesRouter);
   app.use('/api', (_req, _res, next) => next(new HttpError(404, 'Not found')));
+
+  if (config.isProd) {
+    const webRoot = path.resolve(__dirname, '../public');
+    app.use(express.static(webRoot));
+    app.get('*', (_req, res, next) => {
+      res.sendFile(path.join(webRoot, 'index.html'), (err) => {
+        if (err) next(err);
+      });
+    });
+  }
 
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   app.use((err: unknown, _req: Request, res: Response, _next: NextFunction) => {

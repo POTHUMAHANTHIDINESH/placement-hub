@@ -10,7 +10,11 @@ export const config = {
   databaseUrl: process.env.DATABASE_URL ?? 'postgres://postgres:postgres@localhost:5432/placementhub',
   redisUrl: process.env.REDIS_URL ?? 'redis://localhost:6379',
   jwtSecret: process.env.JWT_SECRET ?? 'dev-secret-change-me',
-  corsOrigin: process.env.CORS_ORIGIN ?? 'http://localhost:5173',
+  corsOrigin:
+    process.env.CORS_ORIGIN ??
+    (isProd && process.env.RENDER_EXTERNAL_HOSTNAME
+      ? `https://${process.env.RENDER_EXTERNAL_HOSTNAME}`
+      : 'http://localhost:5173'),
   allowedEmailDomain: (process.env.ALLOWED_EMAIL_DOMAIN ?? '').toLowerCase(),
   bcryptRounds: Number(process.env.BCRYPT_ROUNDS ?? 10),
   cacheEnabled: process.env.CACHE_DISABLED !== '1',
@@ -21,7 +25,9 @@ export const config = {
 if (isProd && !isTest) {
   if (!process.env.DATABASE_URL) throw new Error('DATABASE_URL must be set in production');
   if (!process.env.REDIS_URL) throw new Error('REDIS_URL must be set in production');
-  if (!process.env.CORS_ORIGIN) throw new Error('CORS_ORIGIN must be set in production');
+  if (!process.env.CORS_ORIGIN && !process.env.RENDER_EXTERNAL_HOSTNAME) {
+    throw new Error('CORS_ORIGIN must be set in production');
+  }
   if (!process.env.JWT_SECRET) throw new Error('JWT_SECRET must be set in production');
   if (config.jwtSecret.length < 32) throw new Error('JWT_SECRET must be at least 32 characters in production');
   if (

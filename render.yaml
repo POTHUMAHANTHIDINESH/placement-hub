@@ -1,0 +1,39 @@
+services:
+  - type: web
+    name: placement-hub
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: JWT_SECRET
+        generateValue: true
+      - key: DATABASE_URL
+        fromDatabase:
+          name: placement-hub-db
+          property: connectionString
+      - key: REDIS_URL
+        fromService:
+          name: placement-hub-cache
+          type: keyvalue
+          property: connectionString
+
+  - type: keyvalue
+    name: placement-hub-cache
+    plan: free
+    region: singapore
+    maxmemoryPolicy: allkeys-lru
+    persistenceMode: off
+    ipAllowList: []
+
+databases:
+  - name: placement-hub-db
+    databaseName: placementhub
+    user: placementhub
+    plan: free
+    region: singapore
+    ipAllowList: []
