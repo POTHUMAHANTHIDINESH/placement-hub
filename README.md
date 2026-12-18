@@ -194,6 +194,8 @@ npm run dev
 
 Open **http://localhost:5173**.
 
+If you linked a Neon project with the Neon CLI, the API loads its `DATABASE_URL` from the root `.env.local` file. That file is ignored by Git and must never be committed.
+
 ## Environment Variables
 
 ### API

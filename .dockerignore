@@ -1,5 +1,7 @@
 .git
 .env
+.env.local
+.neon
 **/.env
 **/node_modules
 **/dist
