@@ -1,0 +1,36 @@
+import type { NextFunction, Request, Response } from 'express';
+import { HttpError } from '../errors';
+import { redis } from '../redis';
+
+// INCR and EXPIRE run as one atomic Lua script, so a crash can never leave a counter without a TTL.
+const SCRIPT = `
+local n = redis.call('INCR', KEYS[1])
+if n == 1 then redis.call('EXPIRE', KEYS[1], ARGV[1]) end
+return {n, redis.call('TTL', KEYS[1])}
+`;
+
+interface Options {
+  name: string;
+  limit: number;
+  windowSec: number;
+  key?: (req: Request) => string;
+}
+
+/** Fixed-window rate limiter backed by Redis. Fails open if Redis is down. */
+export function rateLimit({ name, limit, windowSec, key }: Options) {
+  return async (req: Request, res: Response, next: NextFunction) => {
+    const id = key ? key(req) : req.ip ?? 'unknown';
+    try {
+      const [count, ttl] = (await redis.eval(SCRIPT, 1, `rl:${name}:${id}`, windowSec)) as [number, number];
+      res.setHeader('X-RateLimit-Limit', String(limit));
+      res.setHeader('X-RateLimit-Remaining', String(Math.max(limit - count, 0)));
+      if (count > limit) {
+        res.setHeader('Retry-After', String(Math.max(ttl, 1)));
+        return next(new HttpError(429, 'Too many requests. Wait a moment and try again.'));
+      }
+    } catch {
+      /* fail open */
+    }
+    next();
+  };
+}
